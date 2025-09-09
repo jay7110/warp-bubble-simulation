@@ -1,0 +1,37 @@
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.animation as animation
+
+# Parameters
+R = 10           # Bubble radius
+sigma = 10       # Wall sharpness
+vs = 1.0         # Velocity of warp bubble (in units of c)
+x = np.linspace(-50, 50, 1000)  # Spatial grid
+
+# Setup plot
+fig, ax = plt.subplots(figsize=(10, 5))
+line, = ax.plot([], [], lw=2, color='cyan')
+bubble_center = ax.axvline(0, color='red', linestyle='--', label='Bubble Center')
+ax.set_xlim(-50, 50)
+ax.set_ylim(-0.5, vs + 0.5)
+ax.set_xlabel('Position (x)')
+ax.set_ylabel('dx/dt (Spacetime Distortion)')
+ax.set_title('Warp Bubble Animation')
+ax.grid(True)
+ax.legend()
+
+# Shaping function
+def f_rs(rs):
+    return (np.tanh(sigma * (rs + R)) - np.tanh(sigma * (rs - R))) / (2 * np.tanh(sigma * R))
+
+# Animation function
+def animate(t):
+    xs = vs * t  # Bubble center position
+    rs = np.abs(x - xs)
+    dx_dt = vs * f_rs(rs)
+    line.set_data(x, dx_dt)
+    bubble_center.set_xdata(xs)
+    return line, bubble_center
+
+ani = animation.FuncAnimation(fig, animate, frames=100, interval=100, blit=True)
+plt.show()
